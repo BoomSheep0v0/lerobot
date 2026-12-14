@@ -1,0 +1,3 @@
+python -m pip install -e ".[core_scripts,feetech,training]"
+
+python -m pip install ./leLab
