@@ -62,6 +62,7 @@ from lerobot.robots import (  # noqa: F401
     earthrover_mini_plus,
     episode_ended,
     hope_jr,
+    kinova_gen3,
     koch_follower,
     lekiwi,
     make_robot_from_config,
