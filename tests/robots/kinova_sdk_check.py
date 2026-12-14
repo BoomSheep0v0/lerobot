@@ -50,7 +50,12 @@ assert json.loads(out.getvalue().splitlines()[2]) == [*range(7), 0.25]
 settings, device_id = worker.VisionConfigClient.return_value.SetSensorSettings.call_args.args
 assert settings.resolution == worker.vision.RESOLUTION_640x480 and device_id == 9
 worker.VisionConfigClient.return_value.DoSensorFocusAction.assert_called_once()
-assert [c.args[0].joint_speeds[6].value for c in client.SendJointSpeedsCommand.call_args_list] == [1.0, 0.0]
+motion, stop = client.SendJointSpeedsCommand.call_args_list
+for call, expected_speed in ((motion, 1.0), (stop, 0.0)):
+    joints = call.args[0].joint_speeds
+    assert [(joint.joint_identifier, joint.value) for joint in joints] == [
+        (index, expected_speed) for index in range(7)
+    ]
 assert [c.args[0].gripper.finger[0].value for c in client.SendGripperCommand.call_args_list] == [-0.5, 0.0]
 worker.SessionManager.return_value.CloseSession.assert_called_once()
 worker.TCPTransport.return_value.disconnect.assert_called_once()

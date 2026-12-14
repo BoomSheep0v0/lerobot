@@ -49,7 +49,8 @@ def measure(client: Any) -> list[float]:
 def move(client: Any, speeds: list[float]) -> None:
     command = base.JointSpeeds()
     for index, speed in enumerate(speeds):
-        command.joint_speeds.add(joint_identifier=index, value=speed, duration=0)
+        # Kortex 2.8 removed duration. Older SDKs default it to zero.
+        command.joint_speeds.add(joint_identifier=index, value=speed)
     client.SendJointSpeedsCommand(command)
 
 
