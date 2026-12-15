@@ -23,6 +23,7 @@ class KinovaGen3Config(RobotConfig):
     home_on_connect: bool = False
     speed: float = 20.0
     max_speed_deg_s: float | None = None
+    command_timeout_s: float | None = None
     tracker_rate_hz: float = 50.0
     kp_deg_per_deg: float = 1.5
     deadband_deg: float = 0.5
@@ -46,6 +47,7 @@ class KinovaGen3Config(RobotConfig):
             ):
                 camera.index_or_path = f"rtsp://{self.ip}/color"
         for name in (
+            "command_timeout_s",
             "tracker_rate_hz",
             "gripper_rate_hz",
             "speed",

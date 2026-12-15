@@ -38,6 +38,7 @@ class KinovaGen3(Robot):
         self._thread: threading.Thread | None = None
         self._resources = ExitStack()
         self._state: tuple[float, ...] = ()
+        self._last_command = 0.0
         self._target: tuple[float, ...] | None = None
         self._error: Exception | None = None
         self._last_grip = 0.0
@@ -89,6 +90,7 @@ class KinovaGen3(Robot):
                 cam.connect()
                 resources.callback(cam.disconnect)
             self._state = self._measure(client)
+            self._last_command = time.monotonic()
             self._target = _HOME if self.config.home_on_connect else None
             self._error = None
             self._last_grip = 0.0
@@ -122,12 +124,14 @@ class KinovaGen3(Robot):
             target = tuple(float(action.get(key, old)) for key, old in zip(_KEYS, current, strict=True))
             if not all(map(math.isfinite, target)) or not 0 <= target[-1] <= 1:
                 raise ValueError("Expected finite joint angles and gripper in [0, 1]")
+            self._last_command = time.monotonic()
             self._target = target
             return dict(zip(_KEYS, target, strict=True))
 
     def hold(self) -> None:
         self._check()
         with self._lock:
+            self._last_command = time.monotonic()
             self._target = self._state
 
     def _track(self, client: KortexClient, state: tuple[float, ...], target: tuple[float, ...]) -> None:
@@ -161,8 +165,16 @@ class KinovaGen3(Robot):
                 with self._lock:
                     self._state = state
                     target = self._target
+                    limit = self.config.command_timeout_s
+                    expired = limit is not None and time.monotonic() - self._last_command >= limit
+                    if target is not None and expired:
+                        self._target = None
                 if target is not None and not self.config.no_op and not self._stop.is_set():
-                    self._track(client, state, target)
+                    if expired:
+                        client.request(["write", [0.0] * 7, 0.0])
+                        self._last_grip = 0.0
+                    else:
+                        self._track(client, state, target)
                 self._stop.wait(max(0.0, 1 / self.config.tracker_rate_hz - (time.monotonic() - start)))
         except Exception as exc:
             self._error = exc
