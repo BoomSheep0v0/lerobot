@@ -1,3 +1,14 @@
-python -m pip install -e ".[core_scripts,feetech,training]"
+# 日常启动（任意目录）
+conda activate lerobot
+lelab
 
-python -m pip install ./leLab
+# 仅首次安装或重建环境时执行，以下命令从仓库根目录运行
+conda activate lerobot
+cd ~/code/lerobot
+conda install --freeze-installed nodejs=24
+python -m pip install -e ".[core_scripts,feetech,training]"
+python -m pip install -e ./leLab
+
+# 可编辑安装直接使用工作区，保留 leLab 目录。修改 Python 后重启 lelab 即可。
+# 首次缺少 frontend/dist 或修改前端后，使用 Node.js 22.12+ 和 npm 构建并启动
+lelab --rebuild
