@@ -1,4 +1,5 @@
 # 日常启动（任意目录）
+# USB 共享请在前台终端启动 lelab。点击 Attach 后如需 sudo 授权，在同一终端输入密码。
 conda activate lerobot
 lelab
 
